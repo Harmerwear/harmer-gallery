@@ -23,12 +23,25 @@
     if (/^bag(?:-ar)?\.html/.test(h)) return STORE + "cart";
     return null;
   }
+  function notInStore(a){
+    var m = (a.getAttribute("href") || "").match(/^product(?:-ar)?\.html\?(.*)$/);
+    return !!m && (new URLSearchParams(m[1]).get("c") || "harrat") !== "harrat";
+  }
   if (framed){
+    /* inside the store: no prototype notices; colours that are not in the store yet cannot be opened */
+    var st = document.createElement("style");
+    st.textContent = ".proto,#wnote{display:none!important}";
+    document.head.appendChild(st);
     document.addEventListener("click", function(e){
       var a = e.target.closest && e.target.closest("a[href]");
       if (!a) return;
       var u = target(a);
-      if (u){ e.preventDefault(); e.stopPropagation(); go(u); }
+      if (u){ e.preventDefault(); e.stopPropagation(); go(u); return; }
+      if (notInStore(a)){ e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    /* the waitlist button opens the store's own sign-up (the early list lives there) */
+    document.addEventListener("submit", function(e){
+      if (e.target && e.target.id === "wform"){ e.preventDefault(); e.stopPropagation(); go(STORE + "account/profile"); }
     }, true);
     /* tell the store page which Gallery page is showing, so a reload comes back to it */
     try{ window.parent.postMessage({harmerGallery: location.pathname.split("/").pop() + location.search}, "*"); }catch(e){}
