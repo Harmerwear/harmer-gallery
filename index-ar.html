@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HARMER · دروب 01 · المعرض</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ivory:#f7f6f2; --sand:#e9e3d8; --ink:#171717; --night:#0c0c0c; --muted:#6b665d; --gold:#fbae17; --line:#d3cabb;
+  --fh:clamp(250px,50vh,520px);            /* height of a framed piece */
+  --pad:clamp(16px,4vw,48px);
+  --ease:cubic-bezier(.2,.7,.1,1);
+  --arabic:"IBM Plex Sans Arabic","Geeza Pro",Tahoma,sans-serif;
+  --display:"Oswald","Arial Narrow",Impact,sans-serif;
+  --body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+}
+[dir=rtl]{--display:var(--arabic);--body:var(--arabic)}
+[dir=rtl] *{letter-spacing:0 !important}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--night);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+.ar{font-family:var(--arabic)}
+.en{font-family:"Oswald","Arial Narrow",sans-serif}
+button{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ---------- fixed chrome ---------- */
+.top{position:fixed;left:0;right:0;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px var(--pad);color:var(--ink);transition:color .5s,background .5s;
+  background:rgba(244,240,232,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(23,23,23,.08)}
+.top.dark{background:rgba(14,13,12,.62);border-bottom-color:rgba(247,246,242,.08)}
+.top.clear{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:transparent}
+.top img{height:30px;display:block}
+.top img.g{display:none}
+.top.dark{color:var(--ivory)}
+.top.dark img.c{display:none}.top.dark img.g{display:block}
+.top nav{display:flex;gap:22px;align-items:center;font-family:var(--display);font-size:13px;letter-spacing:.18em;text-transform:uppercase}
+.top nav a{color:inherit;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:3px}
+.top nav a.pl{border-bottom-color:transparent}
+.top nav a.pl:hover{border-bottom-color:currentColor}
+.top nav a.lang{border:1px solid currentColor;padding:4px 10px;border-radius:99px;font-size:12px}
+
+.plan{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:8px var(--pad) 14px;color:var(--ink);transition:color .5s,opacity .4s,background .5s;
+  background:rgba(244,240,232,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(23,23,23,.08)}
+.plan.dark{background:rgba(14,13,12,.72);border-top-color:rgba(247,246,242,.08)}
+.plan.dark{color:var(--ivory)}
+.plan.off{opacity:0;pointer-events:none}
+.plan ol{list-style:none;margin:0;padding:0;display:flex;gap:clamp(10px,2.4vw,34px);justify-content:center;font-family:var(--display);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase}
+[dir=rtl] .plan ol{font-size:13px}
+.plan button{background:none;border:0;padding:8px 0;cursor:pointer;opacity:.72;transition:opacity .3s;white-space:nowrap}
+.plan button:hover,.plan button[aria-current=true]{opacity:1}
+.plan button[aria-current=true]{box-shadow:0 1px 0 var(--gold)}
+.plan .bar{height:1px;background:currentColor;opacity:.25;margin-top:4px;position:relative}
+.plan .bar i{position:absolute;inset-inline-start:0;top:-1px;height:3px;width:100%;background:var(--gold);transform-origin:left;transform:scaleX(var(--p,0));opacity:5}
+[dir=rtl] .plan .bar i{transform-origin:right}
+
+/* ---------- the hall: page scrolls down, the gallery moves sideways ---------- */
+.hall{position:relative}
+.view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#efeae0}
+.track{position:relative;display:flex;height:100%;width:max-content;will-change:transform}
+.room{position:relative;flex:0 0 auto;height:100%;display:flex;align-items:center;gap:clamp(34px,7vh,90px);padding:0 clamp(40px,9vh,120px);
+  background:var(--wall);color:var(--fg,var(--ink));padding-block:64px 70px}
+.room + .room::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:26px;background:linear-gradient(90deg,rgba(0,0,0,.34),rgba(0,0,0,0));pointer-events:none;z-index:1}
+[dir=rtl] .room + .room::before{background:linear-gradient(270deg,rgba(0,0,0,.34),rgba(0,0,0,0))}
+.room>*{position:relative;z-index:2}
+
+/* ---------- the gate: giant letters are windows onto the film; you fall through them, then walk in ---------- */
+.gate{position:absolute;inset:0;z-index:6;background:var(--night);color:var(--ivory);opacity:var(--go,1);overflow:hidden}
+.gate canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gate canvas{filter:brightness(.8) saturate(.9)}
+.gate::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 70% at 50% 50%,rgba(12,10,8,.12),rgba(12,10,8,.5))}
+.gate>*{z-index:1}
+.mask{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:var(--night);pointer-events:none;
+  font-family:var(--display);font-weight:600;text-transform:uppercase;line-height:1.04;white-space:nowrap;text-align:center;font-size:min(12.6vw,23vh);letter-spacing:.01em}
+[dir=rtl] .mask{font-size:min(12vw,16.5vh);line-height:1.4}
+[dir=rtl] .mask>div{transform:translateY(-3vh)}
+.mask .l1{display:block;color:transparent;-webkit-background-clip:text;background-clip:text;
+  background-image:linear-gradient(100deg,#7a6040 0%,#a98755 28%,#d2b788 50%,#a98755 72%,#7a6040 100%);background-size:220% 100%;animation:sheen 9s ease-in-out infinite alternate}
+.mask .l2{display:block;color:transparent;-webkit-text-stroke:1px rgba(247,246,242,.8)}
+[dir=rtl] .mask .l2{-webkit-text-stroke:0;color:rgba(247,246,242,.92);font-weight:500}
+@keyframes sheen{from{background-position:0 0}to{background-position:100% 0}}
+.outl{display:none}
+.gate .gtop,.gate .gsub,.gate .ai{z-index:3}
+.dlogo,.wtxt{position:absolute;left:0;top:0;z-index:1;pointer-events:none;opacity:var(--wo,0);will-change:transform}
+.dlogo{display:block;height:auto;transform-origin:0 0;opacity:var(--lo,0)}
+.wtxt{display:inline-block;transform-origin:0 0;font-family:var(--display);font-weight:500;text-transform:uppercase;white-space:nowrap;font-size:200px;line-height:1.05;letter-spacing:.08em;padding:0 .08em;color:#b08c56;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+[dir=rtl] .wtxt{font-weight:600}
+.gate .gtop{position:absolute;left:0;right:0;top:clamp(78px,13vh,150px);text-align:center;opacity:var(--to,1);font-family:var(--display);font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:#cfc8bb;margin:0}
+[dir=rtl] .gate .gtop{font-size:16px}
+.gate .gsub{position:absolute;left:0;right:0;bottom:clamp(84px,11vh,130px);text-align:center;opacity:var(--to,1)}
+.gate .alt{display:block;font-size:clamp(16px,2vw,22px);color:#e2dbcf}
+.gate .go{margin-top:2vh;display:inline-flex;flex-direction:column;align-items:center;gap:12px;font-family:var(--display);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+[dir=rtl] .gate .go{font-size:15px}
+.gate .go i{width:1px;height:26px;background:var(--gold);transform-origin:top;animation:go 2.2s var(--ease) infinite}
+@keyframes go{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.gate .still{position:absolute;inset:0;display:grid;place-items:center;text-align:center;opacity:var(--so,0);transform:scale(var(--ss,1));pointer-events:none}
+.gate .still b{font-family:var(--display);font-weight:500;text-transform:uppercase;font-size:clamp(38px,9vw,130px);line-height:1;letter-spacing:.02em;-webkit-text-fill-color:transparent;-webkit-text-stroke:1.5px var(--ivory);text-shadow:0 0 40px rgba(0,0,0,.35)}
+[dir=rtl] .gate .still b{-webkit-text-fill-color:var(--gold);-webkit-text-stroke:0;font-weight:600;line-height:1.4;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.gate .ai{position:absolute;inset-inline-end:var(--pad);bottom:74px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(247,246,242,.5)}
+
+/* wall text */
+.wtext{flex:0 0 auto;width:min(78vw,400px);align-self:center;margin-bottom:8vh}
+.wtext .no{font-family:var(--display);font-size:12px;letter-spacing:.32em;text-transform:uppercase;opacity:.6;margin:0 0 14px}
+[dir=rtl] .wtext .no,[dir=rtl] .sets .no{font-size:15px}
+.wtext h2{font-family:var(--display);font-weight:500;text-transform:uppercase;letter-spacing:.02em;line-height:.95;margin:0;font-size:clamp(44px,9vh,104px)}
+.wtext h2 em,.sets h2 em{font-style:normal;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px currentColor;display:block}
+[dir=rtl] .wtext h2,[dir=rtl] .sets h2{font-weight:600;line-height:1.2}
+[dir=rtl] .wtext h2 em,[dir=rtl] .sets h2 em{-webkit-text-fill-color:currentColor;-webkit-text-stroke:0;opacity:.42}
+.wtext p{font-size:14.5px;line-height:1.6;opacity:.75;margin:18px 0 0;max-width:330px}
+[dir=rtl] .wtext p{font-size:16px;line-height:1.8}
+.wtext .sw{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid currentColor;vertical-align:-2px;margin-inline-end:8px}
+
+/* giant wall word behind the pieces */
+.word{position:absolute !important;z-index:1 !important;inset-inline-start:6vh;top:50%;font-family:var(--display);font-weight:600;text-transform:uppercase;font-size:60vh;line-height:1;white-space:nowrap;
+  color:transparent;-webkit-text-stroke:1.5px var(--wc,rgba(23,23,23,.17));pointer-events:none;will-change:transform;transform:translate3d(0,-58%,0)}
+[dir=rtl] .word{-webkit-text-stroke:0;color:var(--wf,rgba(23,23,23,.07));font-size:52vh;font-weight:600}
+/* the light in each room */
+.sun{position:absolute !important;z-index:0 !important;inset:0;pointer-events:none}
+
+/* a piece, free on the wall: floats, casts a shadow, turns round on hover */
+.work{position:relative;flex:0 0 auto;display:block;text-decoration:none;color:inherit;outline:none;margin-top:var(--dy,0);will-change:transform}
+.piece{display:block;position:relative;height:var(--h);aspect-ratio:var(--asp);perspective:1400px;animation:float 7s ease-in-out infinite;animation-delay:var(--fd,0s)}
+.flip{display:block;position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s var(--ease)}
+.flip img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(var(--sx,14px) 24px 22px var(--sh,rgba(40,25,10,.3)))}
+.flip img.bk{transform:rotateY(180deg)}
+.work:hover .flip,.work:focus-visible .flip{transform:rotateY(180deg)}
+.work:focus-visible .piece{outline:2px solid var(--gold);outline-offset:10px}
+.ground{display:block;height:16px;width:72%;margin:14px auto 0;border-radius:50%;background:radial-gradient(closest-side,var(--gs,rgba(0,0,0,.3)),transparent);animation:gr 7s ease-in-out infinite;animation-delay:var(--fd,0s)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes gr{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.84);opacity:.65}}
+.cap{display:block;margin-top:16px;padding-inline-start:14px;border-inline-start:2px solid var(--gold);font-size:12.5px;line-height:1.5}
+[dir=rtl] .cap{font-size:14px;line-height:1.7}
+.cap .n{display:block;font-family:"Oswald",sans-serif;font-size:11px;letter-spacing:.3em;opacity:.55}
+.cap b{display:block;font-family:var(--display);font-weight:500;font-size:20px;letter-spacing:.08em;text-transform:uppercase}
+[dir=rtl] .cap b{font-weight:600;font-size:21px}
+.cap b .ar,.cap b .en{display:inline-block;font-weight:400;font-size:14px;opacity:.6;margin-inline-start:10px;letter-spacing:0}
+.cap .m{display:block;opacity:.65;max-width:230px}
+.cap i{display:flex;gap:16px;align-items:baseline;font-style:normal;margin-top:6px;font-family:var(--display);letter-spacing:.1em;text-transform:uppercase;font-size:14px}
+.cap i u{text-decoration:none;border-bottom:1px solid currentColor;font-size:12px;opacity:.8}
+[dir=rtl] .cap i u{font-size:13.5px}
+
+/* ---------- rooms: the colours follow the day ---------- */
+.r-harrat{--wall:linear-gradient(180deg,#f5f1e9,#e7e0d3)}
+.r-harrat .sun{background:linear-gradient(112deg,transparent 0 16%,rgba(255,255,255,.62) 16% 27%,transparent 27% 30%,rgba(255,255,255,.62) 30% 41%,transparent 41%) 0 0/130vh 100% repeat-x;
+  -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 96%);mask-image:linear-gradient(180deg,#000 55%,transparent 96%)}
+.r-tamr{--wall:linear-gradient(180deg,#ecd0ad,#d3a97c);--wc:rgba(90,45,10,.2);--wf:rgba(90,45,10,.09);--sx:34px;--sh:rgba(70,30,0,.34)}
+.r-tamr .sun{background:radial-gradient(70vh 60vh at 35% 62%,rgba(255,196,120,.6),transparent 70%) 0 0/170vh 100% repeat-x}
+.r-luban{--wall:linear-gradient(180deg,#2b2521,#1b1714);--fg:var(--ivory);--wc:rgba(247,246,242,.13);--wf:rgba(247,246,242,.06);--sx:0px;--sh:rgba(0,0,0,.55);--gs:rgba(0,0,0,.6)}
+.r-luban .sun{background:radial-gradient(42vh 52vh at 50% 46%,rgba(255,226,190,.13),transparent 70%) 0 0/95vh 100% repeat-x}
+
+.r-sets{--wall:linear-gradient(180deg,#f3efe7,#e8e1d5)}
+.photo{flex:0 0 auto;height:100%;aspect-ratio:4/5;margin:0;margin-inline-start:calc(-1 * clamp(40px,9vh,120px));overflow:hidden;position:relative;background:#d9b99b;z-index:3 !important}
+.photo img,.photo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.sets{flex:0 0 auto;width:min(84vw,430px);margin-bottom:8vh}
+.sets .no{font-family:var(--display);font-size:12px;letter-spacing:.32em;text-transform:uppercase;opacity:.6;margin:0 0 14px}
+.sets h2{font-family:var(--display);font-weight:500;text-transform:uppercase;line-height:.95;margin:0 0 22px;font-size:clamp(40px,8vh,88px)}
+.sets dl{margin:0;border-top:1px solid var(--ink)}
+.sets dl div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.sets dt{font-family:var(--display);text-transform:uppercase;letter-spacing:.1em;font-size:15px}
+[dir=rtl] .sets dt{font-size:17px;font-weight:500}
+.sets dt small{display:block;font-family:var(--body);text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:400}
+.sets dd{margin:0;font-family:"Oswald",sans-serif;font-size:22px;letter-spacing:.04em;white-space:nowrap}
+.sets dd small{font-family:var(--display);font-size:11px;letter-spacing:.14em;margin-inline-start:5px}
+[dir=rtl] .sets dd small{font-size:13px}
+.sets p{font-size:12.5px;color:var(--muted);margin:14px 0 0}
+
+.r-info{--wall:linear-gradient(180deg,#e9e3d8,#ddd4c5)}
+.info{flex:0 0 auto;display:flex;gap:clamp(26px,5vh,64px);margin-bottom:8vh;align-items:flex-start}
+.info .c{width:min(72vw,270px);border-top:1px solid var(--ink);padding-top:18px}
+.info .n{font-family:var(--display);font-weight:500;text-transform:uppercase;font-size:clamp(40px,8vh,84px);line-height:.95;white-space:nowrap}
+[dir=rtl] .info .n{font-weight:600;line-height:1.2;font-size:clamp(34px,6.6vh,68px)}
+.info .n small{font-size:.3em;letter-spacing:.16em;margin-inline-start:8px}
+[dir=rtl] .info .n small{font-size:.4em}
+.info h3{font-family:var(--display);font-weight:500;text-transform:uppercase;letter-spacing:.12em;font-size:15px;margin:16px 0 6px}
+[dir=rtl] .info h3{font-size:18px}
+.info p{color:var(--muted);font-size:14px;line-height:1.55;margin:0}
+[dir=rtl] .info p{font-size:15px;line-height:1.8}
+
+.exit{--wall:var(--night);--fg:var(--ivory);width:100vw;justify-content:center;text-align:center;padding:0 var(--pad)}
+.exit::after{display:none}
+.exit .in{width:min(100%,560px)}
+.exit img{height:46px;margin-bottom:22px}
+.exit .eyebrow{font-family:var(--display);font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:#b9b3a8;margin:0 0 12px}
+[dir=rtl] .exit .eyebrow{font-size:15px}
+.exit h2{font-family:var(--display);font-weight:500;text-transform:uppercase;line-height:1;margin:0;font-size:clamp(34px,6vw,80px)}
+[dir=rtl] .exit h2{font-weight:600;line-height:1.25}
+.exit p{color:#b9b3a8;margin:12px 0 28px;font-size:clamp(18px,2.2vw,24px)}
+.exit form{display:flex;border:1px solid #4a4741;max-width:460px;margin:0 auto}
+.exit form:focus-within{border-color:var(--gold)}
+.exit input{flex:1;min-width:0;background:transparent;border:0;color:var(--ivory);padding:16px;font:inherit;outline:none}
+.exit form button{background:var(--gold);color:var(--ink);border:0;padding:0 20px;font-family:var(--display);letter-spacing:.2em;text-transform:uppercase;font-size:13px;cursor:pointer;white-space:nowrap}
+[dir=rtl] .exit form button{font-size:15px;font-weight:500}
+.exit small{display:block;margin-top:14px;color:#8a857b;font-size:12px}
+
+footer{background:var(--night);color:#8a857b;border-top:1px solid #24221f;padding:22px var(--pad) 30px;font-size:12.5px;display:flex;gap:14px 26px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+footer nav{display:flex;gap:20px}
+footer a{color:#cfc8bb;text-decoration:none}
+footer a:hover{color:var(--gold)}
+footer .proto{flex-basis:100%;border:1px dashed #3d3a35;padding:10px 12px;line-height:1.6}
+
+@media (max-width:700px){
+  :root{--fh:clamp(230px,42vh,380px)}
+  .top nav{gap:12px;font-size:11.5px;letter-spacing:.1em}
+  .top nav a.opt{display:none}
+  .plan ol{justify-content:space-between;gap:6px;font-size:10px;letter-spacing:.12em}
+  [dir=rtl] .plan ol{font-size:12px}
+  .plan li.opt{display:none}
+  .room{padding:0 34px;gap:58px}
+  .photo{aspect-ratio:3/5;margin-inline-start:-34px}
+  .wtext,.sets,.info{margin-bottom:10vh}
+  .wtext{width:min(74vw,320px)}
+}
+@media (prefers-reduced-motion:reduce){ .gate .go i,.mask .l1{animation:none} .flip{transition:none} .piece,.ground{animation:none} }
+</style>
+</head>
+<body>
+
+<header class="top dark" id="top">
+  <a href="index-ar.html" aria-label="HARMER"><img class="c" src="assets/logo-charcoal-tight.png" alt="HARMER"><img class="g" src="assets/logo-gold-tight.png" alt="HARMER"></a>
+  <nav><a class="pl" href="shop-ar.html">المتجر</a><a class="pl opt" href="story-ar.html">قصتنا</a><a class="pl opt" href="help-ar.html">المساعدة</a><a class="pl opt" href="bag-ar.html">السلة</a><a href="#exit" id="navwait">انضم لقائمة الانتظار</a><a class="lang en" href="index.html" lang="en" dir="ltr">English</a></nav>
+</header>
+
+<main class="hall" id="hall">
+  <div class="view">
+
+    <div class="gate" id="gate">
+      <canvas id="walk" aria-hidden="true"></canvas>
+      <img class="dlogo" id="dlogo" src="assets/logo-charcoal-tight.png" alt="">
+      <div class="wtxt" id="wl" aria-hidden="true">بهدوء.</div><div class="wtxt" id="wr" aria-hidden="true">مختلف</div>
+      <div class="mask" id="mask" aria-hidden="true"><div><span class="l1" id="mword" data-ci="4">بعد الجيم.</span><span class="l2">بكل أناقة.</span></div></div>
+      <div class="outl" id="outl" aria-hidden="true"><span>بعد الجيم.</span></div>
+      <h1 class="sr">بعد الجيم. بكل أناقة.</h1>
+      <p class="gtop">دروب 01 · الفصل الأول</p>
+      <div class="gsub"><span class="alt en" lang="en" dir="ltr">AFTER GYM. STILL ELEGANT.</span><div><span class="go">مرّر للدخول<i></i></span></div></div>
+      <span class="ai">فيلم مولّد بالذكاء الاصطناعي</span>
+    </div>
+
+    <div class="track" id="track">
+
+      <section class="room r-harrat" data-name="حرّات" data-c="harrat">
+        <div class="sun" aria-hidden="true"></div><div class="word" aria-hidden="true">حرّات</div><div class="wtext"><p class="no">القاعة 01 · حرّات أسود</p><h2>وقت <em>الظهيرة.</em></h2><p><span class="sw" style="background:#141414"></span>ضوء واضح. درجة واحدة نظيفة.</p></div>
+      </section>
+
+      <section class="room r-tamr" data-name="تمر" data-c="tamr">
+        <div class="sun" aria-hidden="true"></div><div class="word" aria-hidden="true">تمر</div><div class="wtext"><p class="no">القاعة 02 · تمر بنّي</p><h2>ساعة <em>الغروب.</em></h2><p><span class="sw" style="background:#87532e"></span>دافئ وعميق وسهل التنسيق.</p></div>
+      </section>
+
+      <section class="room r-luban" data-name="لبان" data-c="luban" data-dark>
+        <div class="sun" aria-hidden="true"></div><div class="word" aria-hidden="true">لبان</div><div class="wtext"><p class="no">القاعة 03 · لبان بيج فاتح</p><h2>في <em>الليل.</em></h2><p><span class="sw" style="background:#c9bba2"></span>فاتح وسط الليل.</p></div>
+      </section>
+
+      <section class="room r-sets" data-name="الأطقم" id="sets">
+        <figure class="photo"><img src="img/harrat-hoodie-5-on-body.jpg" alt="هودي سكون وبنطال وقار بلون حرّات" loading="lazy"><video id="portrait" muted loop playsinline preload="none" poster="img/harrat-hoodie-5-on-body.jpg" aria-hidden="true"><source src="art/portrait.mp4" type="video/mp4"></video></figure>
+        <div class="sets">
+          <p class="no">القاعة 04</p>
+          <h2>تُلبس <em>معاً.</em></h2>
+          <dl>
+            <div><dt>طقم تيشيرتين<small>قطعتان من تيشيرت ثبات</small></dt><dd>299<small>ر.س</small></dd></div>
+            <div><dt>تيشيرت + بنطال<small>ثبات ووقار</small></dt><dd>379<small>ر.س</small></dd></div>
+            <div><dt>هودي + بنطال<small>سكون ووقار</small></dt><dd>499<small>ر.س</small></dd></div>
+            <div><dt>طقم بعد الجيم<small>القطع الثلاث</small></dt><dd>629<small>ر.س</small></dd></div>
+          </dl>
+          <p>الأسعار شاملة ضريبة القيمة المضافة. الأطقم تتوفر عند وصول المخزون.</p>
+        </div>
+      </section>
+
+      <section class="room r-info" data-name="الزيارة" data-opt>
+        <div class="wtext"><p class="no">قبل أن تغادر</p><h2>وعدنا <em>لك</em></h2><p>الشحن 25 ر.س، ومجاني للطلبات من 250 ر.س وأكثر. نشحن حالياً داخل المملكة العربية السعودية فقط. <a href="help-ar.html" style="color:inherit">سياسة الشحن والاسترجاع كاملة</a></p></div>
+        <div class="info">
+          <div class="c"><div class="n">اليوم التالي</div><h3>في جدة</h3><p>للطلبات المؤكدة قبل الساعة 2 ظهراً. باقي مدن المملكة خلال 2–4 أيام عمل.</p></div>
+          <div class="c"><div class="n">7<small>أيام</small></div><h3>للاسترجاع</h3><p>من يوم الاستلام، بشرط ألا تكون القطعة ملبوسة وأن تكون ببطاقاتها.</p></div>
+          <div class="c"><div class="n">0<small>ر.س</small></div><h3>أول استبدال</h3><p>أول استبدال للمقاس أو اللون في كل طلب مجاني.</p></div>
+        </div>
+      </section>
+
+      <section class="room exit" data-name="المخرج" data-dark id="exit">
+        <div class="in">
+          <p class="eyebrow">الفصل الأول</p>
+          <h2>مختلف بهدوء.</h2>
+          <p><span class="en" lang="en" dir="ltr">QUIETLY DIFFERENT.</span></p>
+          <form id="wform"><input type="email" placeholder="البريد الإلكتروني" aria-label="البريد الإلكتروني" required dir="ltr" style="text-align:right"><button>انضم لقائمة الانتظار</button></form>
+          <small id="wnote">نموذج تجريبي: هذا النموذج لا يحفظ أي بيانات حالياً.</small>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<nav class="plan dark" id="plan" aria-label="القاعات"><ol id="rooms"></ol><div class="bar"><i></i></div></nav>
+
+<footer>
+  <span dir="ltr">© HARMER®</span>
+  <nav><a href="shop-ar.html">المتجر</a><a href="story-ar.html">قصتنا</a><a href="help-ar.html">المساعدة</a></nav>
+  <div class="proto">نموذج للمراجعة فقط. غير مرتبط بالمتجر: لا طلبات ولا حفظ ولا إرسال. صور المنتجات معاينات بالذكاء الاصطناعي، وأسماء القطع والألوان مقترحات. فيلم المدخل والصورة المتحركة مولّدان بالذكاء الاصطناعي. الصفحات الداخلية (المتجر، القطعة، المساعدة) ما زالت بالإنجليزية.</div>
+</footer>
+
+<script>
+(function(){
+  var RTL=document.documentElement.dir==="rtl";
+  var T=RTL?{entrance:"المدخل",view:"عرض القطعة",sar:"ر.س",saved:"نموذج تجريبي: لم يُحفظ شيء. سيُربط النموذج الحقيقي بمتجر سلة."}
+           :{entrance:"Entrance",view:"View piece",sar:"SAR",saved:"Prototype: nothing was saved. The real form will be connected on Salla."};
+  var GAR={
+    hoodie:{line:"Sukoon",ar:"سكون",kind:"Hoodie",kindAr:"هودي",n:289,ar_:"4/5",mat:"Brushed cotton fleece. Double-layer hood, no drawcords.",matAr:"قطن فليس ناعم. قبعة بطبقتين، بدون أربطة."},
+    tee:{line:"Thabat",ar:"ثبات",kind:"Heavy Tee",kindAr:"تيشيرت",n:169,ar_:"4/5",mat:"100% combed cotton, pre-shrunk.",matAr:"قطن ممشّط 100%، معالج ضد الانكماش."},
+    pant:{line:"Waqar",ar:"وقار",kind:"Pant",kindAr:"بنطال",n:239,ar_:"3/5",mat:"Soft French terry. Straight leg, not a jogger.",matAr:"فرنش تيري ناعم. قصّة مستقيمة، ليس جوغر."}
+  };
+  var clamp=function(v){return Math.max(0,Math.min(1,v))};
+  var reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var hall=document.getElementById("hall"), track=document.getElementById("track"), top=document.getElementById("top"), plan=document.getElementById("plan"), gate=document.getElementById("gate");
+  var rooms=[].slice.call(track.children);
+
+  /* hang the nine works */
+  rooms.forEach(function(r){
+    var c=r.dataset.c; if(!c) return;
+    ["hoodie","tee","pant"].forEach(function(g,idx){
+      var G=GAR[g], a=document.createElement("a"), price=G.n+" "+T.sar;
+      a.className="work"; a.href="product-ar.html?g="+g+"&c="+c;
+      a.setAttribute("aria-label",(RTL?G.kindAr+" "+G.ar:G.line+" "+G.kind)+", "+r.dataset.name+", "+price);
+      var name=RTL? G.kindAr+" "+G.ar+'<span class="en" lang="en" dir="ltr">'+G.line+'</span>'
+                  : G.line+" "+G.kind+'<span class="ar" lang="ar" dir="rtl">'+G.ar+'</span>';
+      var H={hoodie:"min(50vh,100svh - 350px,90vw)",tee:"min(44vh,100svh - 350px,80vw)",pant:"min(58vh,100svh - 330px)"}, ASP={hoodie:"955/1120",tee:"1059/1103",pant:"546/1120"}, DY={hoodie:"2vh",tee:"-3vh",pant:"0vh"};
+      a.style.setProperty("--h",H[g]); a.style.setProperty("--asp",ASP[g]); a.style.setProperty("--dy",DY[g]); a.style.setProperty("--fd",(-idx*2.3)+"s");
+      a.innerHTML='<span class="piece"><span class="flip"><img class="ft" alt="" draggable="false" src="cut/'+c+'-'+g+'-1-front.webp"><img class="bk" alt="" draggable="false" loading="lazy" src="cut/'+c+'-'+g+'-2-back.webp"></span></span><span class="ground" aria-hidden="true"></span>'+
+        '<span class="cap"><span class="n">0'+(idx+1)+'</span><b>'+name+'</b><span class="m">'+(RTL?G.matAr:G.mat)+'</span><i>'+price+'<u>'+T.view+'</u></i></span>';
+      r.appendChild(a);
+    });
+  });
+  var works=[].slice.call(track.querySelectorAll(".work")), words=[].slice.call(track.querySelectorAll(".word"));
+
+  /* room list at the bottom: Entrance + every room */
+  var list=document.getElementById("rooms"), btns=[];
+  function addBtn(name,i,opt){
+    var li=document.createElement("li"), b=document.createElement("button");
+    if(opt) li.className="opt";
+    b.type="button"; b.textContent=name; b.addEventListener("click",function(){go(i)});
+    li.appendChild(b); list.appendChild(li); btns.push(b);
+  }
+  addBtn(T.entrance,-1);
+  rooms.forEach(function(r,i){addBtn(r.dataset.name,i,r.hasAttribute("data-opt"))});
+
+  /* ---- entrance film ---- */
+  var cv=document.getElementById("walk"), cx=cv.getContext("2d"), NF=76, frames=new Array(NF), drawn=-1, fq=0;
+  function pad(i){return ("00"+i).slice(-3)}
+  function load(i){ if(frames[i])return; var im=new Image(); im.decoding="async"; im.onload=function(){im.ok=true; if(drawn<0||Math.round(Math.pow(Math.min(1,fq/.92),1.35)*(NF-1))===i) draw(true)}; im.src="walk/f"+pad(i)+".jpg"; frames[i]=im; }
+  function sizeCv(){ var d=Math.min(devicePixelRatio||1,1.5); cv.width=Math.round(cv.clientWidth*d); cv.height=Math.round(cv.clientHeight*d); draw(true); }
+  function draw(force){
+    var k=Math.round(Math.pow(Math.min(1,fq/.92),1.35)*(NF-1)); while(k>0&&!(frames[k]&&frames[k].ok)) k--;
+    var im=frames[k]; if(!im||!im.ok) return; if(!force&&k===drawn) return; drawn=k;
+    var W=cv.width,H=cv.height, s=Math.max(W/im.naturalWidth,H/im.naturalHeight), w=im.naturalWidth*s, h=im.naturalHeight*s;
+    cx.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+    door(k,W,H,w,h);
+  }
+  /* the logo sits in the doorway and the brand line on the two wall panels beside it; all three follow the door as you walk */
+  var DL=[0.4281, 0.4281, 0.4281, 0.4281, 0.4275, 0.4269, 0.4263, 0.4256, 0.425, 0.425, 0.4244, 0.4237, 0.4231, 0.4225, 0.4213, 0.4206, 0.42, 0.4188, 0.4175, 0.4163, 0.415, 0.4131, 0.4119, 0.41, 0.4081, 0.4062, 0.4044, 0.4019, 0.4, 0.3981, 0.3956, 0.3931, 0.3906, 0.3875, 0.3844, 0.3813, 0.3781, 0.3744, 0.3706, 0.3662, 0.3612, 0.3556, 0.35, 0.3431, 0.3356, 0.3275, 0.3181, 0.3075, 0.2963, 0.2838, 0.2694, 0.2531, 0.2344, 0.2125, 0.1869, 0.1562, 0.1194, 0.0813, 0.0488, 0.0231, 0.0063, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], DR=[0.5687, 0.5687, 0.5687, 0.5694, 0.57, 0.5706, 0.5712, 0.5719, 0.5719, 0.5719, 0.5725, 0.5731, 0.5738, 0.5744, 0.5756, 0.5762, 0.5769, 0.5781, 0.5794, 0.5806, 0.5819, 0.5837, 0.585, 0.5869, 0.5881, 0.59, 0.5912, 0.5931, 0.595, 0.5969, 0.5988, 0.6012, 0.6038, 0.6062, 0.6094, 0.6125, 0.615, 0.6175, 0.6206, 0.6238, 0.6275, 0.6319, 0.6369, 0.6419, 0.6481, 0.6544, 0.6619, 0.67, 0.6794, 0.6894, 0.7006, 0.7137, 0.7288, 0.7456, 0.765, 0.7888, 0.8162, 0.8494, 0.8894, 0.9275, 0.9587, 0.9825, 0.9969, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], dlogo=document.getElementById("dlogo"), wl=document.getElementById("wl"), wr=document.getElementById("wr");
+  /* map an element's box onto four screen points (top-left, top-right, bottom-right, bottom-left) */
+  function wall(el,q){
+    var W0=el.offsetWidth, H0=el.offsetHeight; if(!W0||!H0) return;
+    var x0=q[0][0],y0=q[0][1],x1=q[1][0],y1=q[1][1],x2=q[2][0],y2=q[2][1],x3=q[3][0],y3=q[3][1];
+    var dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3, den=dx1*dy2-dx2*dy1;
+    var g=(dx3*dy2-dx2*dy3)/den, hh=(dx1*dy3-dx3*dy1)/den;
+    var a=x1-x0+g*x1, b=x3-x0+hh*x3, d=y1-y0+g*y1, e=y3-y0+hh*y3;
+    el.style.transform="matrix3d("+[a/W0,d/W0,0,g/W0, b/H0,e/H0,0,hh/H0, 0,0,1,0, x0,y0,0,1].map(function(v){return v.toFixed(6)}).join(",")+")";
+  }
+  function door(k,W,H,w,h){
+    var dpr=W/cv.clientWidth, ox=(W-w)/2/dpr, oy=(H-h)/2/dpr, fw=w/dpr, fh=h/dpr;
+    var l=ox+DL[k]*fw, r=ox+DR[k]*fw, dw=r-l, cy=oy+.465*fh, dh=dw*1.8*(fw/fh)*(720/1280)*(fh/fw)*(1280/720);
+    dh=dw*1.8;
+    var lw=dw*.42; dlogo.style.width=lw.toFixed(1)+"px";
+    dlogo.style.transform="translate3d("+((l+r)/2-lw/2).toFixed(1)+"px,"+(cy-dh*.2-lw*.3).toFixed(1)+"px,0)";
+    /* side walls: each word is laid on the receding wall in true perspective.
+       A point on a side wall projects at VP + m * (corner - VP); m = 1 at the far corner, larger = nearer to you. */
+    var vx=(l+r)/2, A=dw*1.06, yT=-dw*.40, yB=-dw*.06, m1=1.16, m2=1.9;
+    wall(wl,[[vx-A*m2,cy+yT*m2],[vx-A*m1,cy+yT*m1],[vx-A*m1,cy+yB*m1],[vx-A*m2,cy+yB*m2]]);
+    wall(wr,[[vx+A*m1,cy+yT*m1],[vx+A*m2,cy+yT*m2],[vx+A*m2,cy+yB*m2],[vx+A*m1,cy+yB*m1]]);
+    var share=dw/cv.clientWidth, on=clamp((fq-.3)/.08);
+    gate.style.setProperty("--wo",(.9*on*(1-clamp((share-.5)/.22))).toFixed(3));
+    gate.style.setProperty("--lo",(on*(1-clamp((share-.6)/.25))).toFixed(3));
+  }
+  load(0); for(var fi=NF-1;fi>0;fi--) (function(i){ setTimeout(function(){load(i)}, 40+(i%4===0?0:(i%2===0?400:900))) })(fi);
+
+  /* the point we fall through: the stem of one letter of the giant word */
+  var mask=document.getElementById("mask"), outl=document.getElementById("outl"), mword=document.getElementById("mword");
+  function aim(){
+    mask.style.transform=outl.style.transform="none";
+    var ci=+mword.dataset.ci, rg=document.createRange(); rg.setStart(mword.firstChild,ci); rg.setEnd(mword.firstChild,ci+1);
+    var c=rg.getBoundingClientRect(), m=mask.getBoundingClientRect();
+    var o=((c.left+c.width/2)-m.left).toFixed(1)+"px "+((c.top+c.height*(RTL?.5:.62))-m.top).toFixed(1)+"px";
+    mask.style.transformOrigin=outl.style.transformOrigin=o;
+  }
+  /* ---- scroll: first the film (D pixels), then the rooms move sideways ---- */
+  var D=0, maxX=0, want=0, cur=0, wq=0, vw=innerWidth, starts=[];
+  function measure(){
+    vw=innerWidth; D=Math.round(innerHeight*3.1);
+    var tw=track.offsetWidth; maxX=Math.max(0,tw-vw);
+    hall.style.height=(D+maxX+innerHeight)+"px";
+    starts=rooms.map(function(r){return RTL? tw-(r.offsetLeft+r.offsetWidth) : r.offsetLeft});
+    sizeCv(); aim(); onScroll();
+  }
+  function hallTop(){return hall.getBoundingClientRect().top+scrollY}
+  function go(i){
+    var y= i<0 ? 0 : D+Math.max(0,Math.min(maxX, starts[i]-(i&&rooms[i].offsetWidth<vw?(vw-rooms[i].offsetWidth)/2:0)));
+    scrollTo({top:hallTop()+y,behavior:reduce?"auto":"smooth"});
+  }
+  function onScroll(){
+    var s=scrollY-hallTop();
+    wq=clamp(s/D); want=Math.max(0,Math.min(maxX,s-D));
+    if(reduce){cur=want;fq=wq;place()}
+    plan.classList.toggle("off",s>D+maxX+40);
+  }
+  var active=-2, portrait=document.getElementById("portrait"), setsRoom=document.getElementById("sets");
+  function place(){
+    /* gate */
+    var z=clamp(fq/.3), sc=1+Math.pow(z,3)*150;
+    gate.style.setProperty("--go",(1-clamp((fq-.88)/.12)).toFixed(3));
+    gate.style.setProperty("--to",(1-clamp(z/.3)).toFixed(3));
+    mask.style.transform=outl.style.transform="scale("+sc.toFixed(3)+")";
+    mask.style.opacity=(1-clamp((z-.62)/.38)).toFixed(3); mask.style.display=z>=1?"none":"";
+    outl.style.opacity=(1-clamp(z/.45)).toFixed(3);
+    var so=clamp((fq-.4)/.07)*(1-clamp((fq-.62)/.08));
+    gate.style.setProperty("--so",so.toFixed(3)); gate.style.setProperty("--ss",(.92+clamp((fq-.4)/.3)*.22).toFixed(3));
+    gate.style.visibility=fq>=1?"hidden":"visible";
+    top.classList.toggle("clear",fq<.86);
+    draw();
+    /* rooms */
+    track.style.transform="translate3d("+((RTL?cur:-cur)).toFixed(1)+"px,0,0)";
+    var total=D+maxX; plan.style.setProperty("--p",total?((fq*D+cur)/total).toFixed(4):0);
+    var mid=cur+vw/2, k=0; for(var i=0;i<starts.length;i++) if(starts[i]<=mid) k=i;
+    if(fq<.9) k=-1;
+    if(k!==active){ active=k; btns.forEach(function(b,i){b.setAttribute("aria-current",i-1===k)}); }
+    var dark= k<0 || rooms[k].hasAttribute("data-dark");
+    plan.classList.toggle("dark",dark);
+    var h=0; for(var j=0;j<starts.length;j++) if(starts[j]<=cur+60) h=j;
+    top.classList.toggle("dark",fq<.9 || rooms[h].hasAttribute("data-dark"));
+    if(!reduce){
+      /* depth: pieces slide a little faster than the wall, the giant word a little slower */
+      works.forEach(function(w){
+        var r=w.getBoundingClientRect(); if(r.right<-300||r.left>vw+300) return;
+        var d=((r.left+r.width/2)-vw/2)/vw; w.style.transform="translate3d("+(d*Math.min(46,vw*.03)).toFixed(1)+"px,0,0)";
+      });
+      words.forEach(function(el){
+        var r=el.parentNode.getBoundingClientRect(); if(r.right<-200||r.left>vw+200) return;
+        var d=(RTL?(vw-r.right):r.left); el.style.transform="translate3d("+((RTL?1:-1)*d*.22).toFixed(1)+"px,-58%,0)";
+      });
+    }
+    /* the portrait only plays while its room is on screen */
+    if(portrait){ var pr=setsRoom.getBoundingClientRect(), on=pr.left<vw&&pr.right>0&&fq>=.9;
+      if(on&&portrait.paused&&!reduce){ var pp=portrait.play(); if(pp&&pp.catch) pp.catch(function(){}) } else if(!on&&!portrait.paused) portrait.pause(); }
+  }
+  function tick(){
+    var moved=false;
+    if(Math.abs(want-cur)>.2){ cur+=(want-cur)*.12; moved=true; }
+    if(Math.abs(wq-fq)>.0004){ fq+=(wq-fq)*.14; moved=true; }
+    if(moved) place();
+    requestAnimationFrame(tick);
+  }
+  addEventListener("scroll",onScroll,{passive:true});
+  addEventListener("resize",measure);
+  addEventListener("load",measure);
+  addEventListener("keydown",function(e){
+    if(e.target.tagName==="INPUT")return;
+    var fwd=RTL?"ArrowLeft":"ArrowRight", back=RTL?"ArrowRight":"ArrowLeft";
+    if(e.key===fwd){e.preventDefault();go(Math.min(rooms.length-1,active+1))}
+    else if(e.key===back){e.preventDefault();go(Math.max(-1,active-1))}
+  });
+  document.getElementById("navwait").addEventListener("click",function(e){e.preventDefault();go(rooms.length-1)});
+  document.getElementById("wform").addEventListener("submit",function(e){e.preventDefault();document.getElementById("wnote").textContent=T.saved});
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(measure);
+  measure(); place(); requestAnimationFrame(tick);
+})();
+</script>
+<script src="store.js"></script>
+</body>
+</html>
