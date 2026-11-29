@@ -420,7 +420,7 @@ footer .proto{flex-basis:100%;border:1px dashed #3d3a35;padding:10px 12px;line-h
     outl.style.opacity=(1-clamp(z/.45)).toFixed(3);
     var so=clamp((fq-.4)/.07)*(1-clamp((fq-.62)/.08));
     gate.style.setProperty("--so",so.toFixed(3)); gate.style.setProperty("--ss",(.92+clamp((fq-.4)/.3)*.22).toFixed(3));
-    gate.style.visibility=fq>=1?"hidden":"visible";
+    gate.style.visibility=fq>=.995?"hidden":"visible";
     top.classList.toggle("clear",fq<.86);
     draw();
     /* rooms */
